@@ -9,7 +9,7 @@ Reads player data from rsg-core and health and armour from the ped. Hidden durin
 `shared/config.lua`: `Refresh` (ms) and `Low` (percent at which a bar turns red).
 
 ## Commands
-`/hud`
+`/hud` (the choice is remembered)
 
 ## API and database
 None.

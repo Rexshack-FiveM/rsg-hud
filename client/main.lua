@@ -1,4 +1,7 @@
-local shown, last = true, nil
+local shown, last = GetResourceKvpInt('hidden') == 0, nil
+local player, labels = nil, LocaleTable()
+if GetResourceState('rsg-core') == 'started' then player = exports['rsg-core']:GetPlayerData() end
+AddEventHandler('rsg-core:client:dataChanged', function(data) player = data end)
 
 local function send(data)
     local key = json.encode(data)
@@ -7,7 +10,10 @@ local function send(data)
     SendNUIMessage(data)
 end
 
-RegisterCommand('hud', function() shown = not shown end, false)
+RegisterCommand('hud', function()
+    shown = not shown
+    SetResourceKvpInt('hidden', shown and 0 or 1) -- remembered between sessions
+end, false)
 
 local function percent(value, min, max)
     if max <= min then return 0 end
@@ -17,7 +23,6 @@ end
 CreateThread(function()
     Wait(1000) -- let the NUI page load
     while true do
-        local player = exports['rsg-core']:GetPlayerData()
         if shown and player and not IsPauseMenuActive() and IsScreenFadedIn() then
             local ped = PlayerPedId()
             send({
@@ -26,7 +31,7 @@ CreateThread(function()
                 armour = GetPedArmour(ped),
                 hunger = math.floor(player.metadata.hunger + 0.5),
                 thirst = math.floor(player.metadata.thirst + 0.5),
-                labels = LocaleTable(),
+                labels = labels,
             })
         else
             send({ visible = false })
